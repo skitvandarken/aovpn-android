@@ -190,7 +190,11 @@ def getVersionProperty(key) {
     // tailscale.version is created / updated by the makefile, it is in a loosely
     // Makfile/envfile format, which is also loosely a properties file format.
     //      make tailscale.version
-    def versionProps = new Properties()
-    versionProps.load(project.file('../tailscale.version').newDataInputStream())
-    return versionProps.getProperty(key).replaceAll('^\"|\"$', '')
+    try {
+        def versionProps = new Properties()
+        versionProps.load(project.file('../tailscale.version').newDataInputStream())
+        return versionProps.getProperty(key).replaceAll('^\"|\"$', '')
+    } catch (Throwable ignored) {
+        return "0.0.0-unknown"
+    }
 }

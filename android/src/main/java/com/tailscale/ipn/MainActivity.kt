@@ -224,33 +224,6 @@ class MainActivity : ComponentActivity() {
     appViewModel.directoryPickerLauncher = directoryPickerLauncher
 
     setContent {
-      var showDialog by remember { mutableStateOf(false) }
-
-      LaunchedEffect(Unit) { appViewModel.triggerDirectoryPicker.collect { showDialog = true } }
-
-      if (showDialog) {
-        AppTheme {
-          AlertDialog(
-              onDismissRequest = {
-                showDialog = false
-                appViewModel.directoryPickerLauncher?.launch(null)
-              },
-              title = {
-                Text(text = stringResource(id = R.string.taildrop_directory_picker_title))
-              },
-              text = { TaildropDirectoryPickerPrompt() },
-              confirmButton = {
-                PrimaryActionButton(
-                    onClick = {
-                      showDialog = false
-                      appViewModel.directoryPickerLauncher?.launch(null)
-                    }) {
-                      Text(text = stringResource(id = R.string.taildrop_directory_picker_button))
-                    }
-              })
-        }
-      }
-
       navController = rememberNavController()
 
       AppTheme {
@@ -292,7 +265,7 @@ class MainActivity : ComponentActivity() {
                           onNavigateToPeerDetails = {
                             navController.navigate("peerDetails/${it.StableID}")
                           },
-                          onNavigateToExitNodes = { navController.navigate("exitNodes") },
+                          onNavigateToExitNodes = { },
                           onNavigateToHealth = { navController.navigate("health") },
                           onNavigateToSearch = {
                             viewModel.enableSearchAutoFocus()
@@ -300,37 +273,24 @@ class MainActivity : ComponentActivity() {
                           })
                   val settingsNav =
                       SettingsNav(
-                          onNavigateToBugReport = { navController.navigate("bugReport") },
-                          onNavigateToAbout = { navController.navigate("about") },
-                          onNavigateToDNSSettings = { navController.navigate("dnsSettings") },
-                          onNavigateToSplitTunneling = { navController.navigate("splitTunneling") },
-                          onNavigateToTailnetLock = { navController.navigate("tailnetLock") },
-                          onNavigateToSubnetRouting = { navController.navigate("subnetRouting") },
-                          onNavigateToMDMSettings = { navController.navigate("mdmSettings") },
-                          onNavigateToManagedBy = { navController.navigate("managedBy") },
+                          onNavigateToBugReport = { },
+                          onNavigateToAbout = { },
+                          onNavigateToDNSSettings = { },
+                          onNavigateToSplitTunneling = { },
+                          onNavigateToTailnetLock = { },
+                          onNavigateToSubnetRouting = { },
+                          onNavigateToMDMSettings = { },
+                          onNavigateToManagedBy = { },
                           onNavigateToUserSwitcher = { navController.navigate("userSwitcher") },
                           onNavigateToPermissions = { navController.navigate("permissions") },
                           onBackToSettings = backTo("settings"),
                           onNavigateBackHome = backTo("main"))
-                  val exitNodePickerNav =
-                      ExitNodePickerNav(
-                          onNavigateBackHome = {
-                            navController.popBackStack(route = "main", inclusive = false)
-                          },
-                          onNavigateBackToExitNodes = backTo("exitNodes"),
-                          onNavigateToMullvad = { navController.navigate("mullvad") },
-                          onNavigateToMullvadInfo = { navController.navigate("mullvad_info") },
-                          onNavigateBackToMullvad = backTo("mullvad"),
-                          onNavigateToMullvadCountry = { navController.navigate("mullvad/$it") },
-                          onNavigateToRunAsExitNode = { navController.navigate("runExitNode") })
                   val userSwitcherNav =
                       UserSwitcherNav(
                           backToSettings = backTo("settings"),
                           onNavigateHome = backTo("main"),
-                          onNavigateCustomControl = {
-                            navController.navigate("loginWithCustomControl")
-                          },
-                          onNavigateToAuthKey = { navController.navigate("loginWithAuthKey") })
+                          onNavigateCustomControl = { },
+                          onNavigateToAuthKey = { })
 
                   composable("main", enterTransition = { fadeIn(animationSpec = tween(150)) }) {
                     MainView(
@@ -350,18 +310,7 @@ class MainActivity : ComponentActivity() {
                   composable("settings") {
                     SettingsView(settingsNav = settingsNav, appViewModel = appViewModel)
                   }
-                  composable("exitNodes") { ExitNodePicker(exitNodePickerNav) }
                   composable("health") { HealthView(backTo("main")) }
-                  composable("mullvad") { MullvadExitNodePickerList(exitNodePickerNav) }
-                  composable("mullvad_info") { MullvadInfoView(exitNodePickerNav) }
-                  composable(
-                      "mullvad/{countryCode}",
-                      arguments =
-                          listOf(navArgument("countryCode") { type = NavType.StringType })) {
-                        MullvadExitNodePicker(
-                            it.arguments!!.getString("countryCode")!!, exitNodePickerNav)
-                      }
-                  composable("runExitNode") { RunExitNodeView(exitNodePickerNav) }
                   composable(
                       "peerDetails/{nodeId}",
                       arguments = listOf(navArgument("nodeId") { type = NavType.StringType })) {
@@ -370,14 +319,6 @@ class MainActivity : ComponentActivity() {
                             it.arguments?.getString("nodeId") ?: "",
                             PingViewModel())
                       }
-                  composable("bugReport") { BugReportView(backTo("settings")) }
-                  composable("dnsSettings") { DNSSettingsView(backTo("settings")) }
-                  composable("splitTunneling") { SplitTunnelAppPickerView(backTo("settings")) }
-                  composable("tailnetLock") { TailnetLockSetupView(backTo("settings")) }
-                  composable("subnetRouting") { SubnetRoutingView(backTo("settings")) }
-                  composable("about") { AboutView(backTo("settings")) }
-                  composable("mdmSettings") { MDMSettingsDebugView(backTo("settings")) }
-                  composable("managedBy") { ManagedByView(backTo("settings")) }
                   composable("userSwitcher") { UserSwitcherView(userSwitcherNav) }
                   composable("permissions") {
                     PermissionsView(
@@ -394,13 +335,6 @@ class MainActivity : ComponentActivity() {
                   }
                   composable("intro", exitTransition = { fadeOut(animationSpec = tween(150)) }) {
                     IntroView(backTo("main"))
-                  }
-                  composable("loginWithAuthKey") {
-                    LoginWithAuthKeyView(onNavigateHome = backTo("main"), backTo("userSwitcher"))
-                  }
-                  composable("loginWithCustomControl") {
-                    LoginWithCustomControlURLView(
-                        onNavigateHome = backTo("main"), backTo("userSwitcher"))
                   }
                 }
             if (isIntroScreenViewedSet()) {

@@ -6,9 +6,9 @@
         <item>tagged-devices</item>
     </string-array>
     <string-array name="hidden_network_devices_labels" translatable="true">
-        <item>Current user devices</item>
-        <item>Other users devices</item>
-        <item>Tagged devices</item>
+        <item>Dispositivos do utilizador atual</item>
+        <item>Dispositivos de outros utilizadores</item>
+        <item>Dispositivos etiquetados</item>
     </string-array>
     <string-array name="always_never_userdecides" translatable="false">
         <item>always</item>
@@ -16,16 +16,16 @@
         <item>user-decides</item>
     </string-array>
     <string-array name="always_never_userdecides_labels" translatable="true">
-        <item>Always</item>
-        <item>Never</item>
-        <item>User Decides</item>
+        <item>Sempre</item>
+        <item>Nunca</item>
+        <item>O utilizador decide</item>
     </string-array>
     <string-array name="show_hide" translatable="false">
         <item>show</item>
         <item>hide</item>
     </string-array>
     <string-array name="show_hide_labels" translatable="true">
-        <item>Show</item>
-        <item>Hide</item>
+        <item>Mostrar</item>
+        <item>Ocultar</item>
     </string-array>
 </resources>

@@ -59,11 +59,6 @@ fun UserSwitcherView(nav: UserSwitcherNav, viewModel: UserSwitcherViewModel = vi
   val users by viewModel.loginProfiles.collectAsState()
   val currentUser by viewModel.loggedInUser.collectAsState()
   val showHeaderMenu by viewModel.showHeaderMenu.collectAsState()
-  var showDeleteDialog by remember { mutableStateOf(false) }
-  val context = LocalContext.current
-  val netmapState by viewModel.netmap.collectAsState()
-  val capabilityIsOwner = "https://tailscale.com/cap/is-owner"
-  val isOwner = netmapState?.hasCap(capabilityIsOwner) == true
 
   Scaffold(
       topBar = {
@@ -72,10 +67,6 @@ fun UserSwitcherView(nav: UserSwitcherNav, viewModel: UserSwitcherViewModel = vi
             onBack = nav.backToSettings,
             actions = {
               Row {
-                FusMenu(
-                    viewModel = viewModel,
-                    onAuthKeyClick = nav.onNavigateToAuthKey,
-                    onCustomClick = nav.onNavigateCustomControl)
                 IconButton(onClick = { viewModel.showHeaderMenu.set(!showHeaderMenu) }) {
                   Icon(Icons.Default.MoreVert, "menu")
                 }
@@ -152,109 +143,10 @@ fun UserSwitcherView(nav: UserSwitcherNav, viewModel: UserSwitcherViewModel = vi
                           }
                         })
                   }
-
-                  Lists.SectionDivider()
-                  Setting.Text(R.string.delete_tailnet, destructive = true) {
-                    showDeleteDialog = true
-                  }
                 }
               }
             }
       }
-
-  if (showDeleteDialog) {
-    AlertDialog(
-        onDismissRequest = { showDeleteDialog = false },
-        title = { Text(text = stringResource(R.string.delete_tailnet)) },
-        text = {
-          if (isOwner) {
-            OwnerDeleteDialogText {
-              val uri = Uri.parse("https://login.tailscale.com/admin/settings/general")
-              context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-            }
-          } else {
-            Text(stringResource(R.string.request_deletion_nonowner))
-          }
-        },
-        confirmButton = {
-          TextButton(
-              onClick = {
-                val intent =
-                    Intent(Intent.ACTION_VIEW, Uri.parse("https://tailscale.com/contact/support"))
-                context.startActivity(intent)
-                showDeleteDialog = false
-              }) {
-                Text(text = stringResource(R.string.contact_support))
-              }
-        },
-        dismissButton = {
-          TextButton(onClick = { showDeleteDialog = false }) {
-            Text(text = stringResource(R.string.cancel))
-          }
-        })
-  }
-}
-
-@Composable
-fun FusMenu(
-    onCustomClick: () -> Unit,
-    onAuthKeyClick: () -> Unit,
-    viewModel: UserSwitcherViewModel
-) {
-  val expanded by viewModel.showHeaderMenu.collectAsState()
-
-  DropdownMenu(
-      expanded = expanded,
-      onDismissRequest = { viewModel.showHeaderMenu.set(false) },
-      modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {
-        MenuItem(
-            onClick = {
-              onCustomClick()
-              viewModel.showHeaderMenu.set(false)
-            },
-            text = stringResource(id = R.string.custom_control_menu))
-        MenuItem(
-            onClick = {
-              onAuthKeyClick()
-              viewModel.showHeaderMenu.set(false)
-            },
-            text = stringResource(id = R.string.auth_key_menu))
-      }
-}
-
-@Composable
-fun OwnerDeleteDialogText(onSettingsClick: () -> Unit) {
-  val part1 = stringResource(R.string.request_deletion_owner_part1)
-  val part2a = stringResource(R.string.request_deletion_owner_part2a)
-  val part2b = stringResource(R.string.request_deletion_owner_part2b)
-
-  val annotatedText = buildAnnotatedString {
-    append(part1 + " ")
-
-    pushStringAnnotation(
-        tag = "settings", annotation = "https://login.tailscale.com/admin/settings/general")
-    withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.primary)) {
-      append("Settings > General")
-    }
-    pop()
-
-    append(" $part2a\n\n") // newline after "Delete tailnet."
-    append(part2b)
-  }
-
-  val context = LocalContext.current
-  ClickableText(
-      text = annotatedText,
-      style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
-      onClick = { offset ->
-        annotatedText
-            .getStringAnnotations(tag = "settings", start = offset, end = offset)
-            .firstOrNull()
-            ?.let { annotation ->
-              val intent = Intent(Intent.ACTION_VIEW, Uri.parse(annotation.item))
-              context.startActivity(intent)
-            }
-      })
 }
 
 @Composable
